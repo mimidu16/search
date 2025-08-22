@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recherche sur Miguel Vde</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 40px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 400px;
+      max-width: 100%;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 15px;
+      border-radius: 25px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .suggestions {
+      position: absolute;
+      top: 110%;
+      left: 0;
+      width: 100%;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+      max-height: 250px;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .suggestion {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+    }
+
+    .suggestion:hover {
+      background: #f0f0f0;
+    }
+
+    .suggestion-title {
+      font-weight: bold;
+      color: #333;
+    }
+
+    .suggestion-snippet {
+      font-size: 14px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Rechercher sur Miguel Vde..." onkeyup="showSuggestions()">
+    <div class="suggestions" id="suggestionsBox"></div>
+  </div>
+
+  <script>
+    // Clé API Google + CX (moteur configuré pour miguel-vde.fr)
+    const API_KEY = "AIzaSyBk8GXB7UMV3d81gzukGxcfl62hU8eiKfc";
+    const CX = "715e89da8035a43c3";
+
+    async function showSuggestions() {
+      const input = document.getElementById("searchInput").value;
+      const suggestionsBox = document.getElementById("suggestionsBox");
+      suggestionsBox.innerHTML = "";
+
+      if (input.length > 1) {
+        try {
+          const res = await fetch(
+            `https://www.googleapis.com/customsearch/v1?key=${API_KEY}&cx=${CX}&q=${encodeURIComponent(input)}`
+          );
+          const data = await res.json();
+          console.log(data); // pour debug
+
+          if (data.items) {
+            data.items.forEach(item => {
+              const suggestion = document.createElement("div");
+              suggestion.classList.add("suggestion");
+              suggestion.innerHTML = `
+                <div class="suggestion-title">${item.title}</div>
+                <div class="suggestion-snippet">${item.snippet}</div>
+              `;
+              suggestion.onclick = () => window.open(item.link, "_blank");
+              suggestionsBox.appendChild(suggestion);
+            });
+          } else {
+            suggestionsBox.innerHTML = `<div class="suggestion">Aucun résultat trouvé sur Miguel Vde</div>`;
+          }
+        } catch (err) {
+          console.error("Erreur API Google Search :", err);
+          suggestionsBox.innerHTML = `<div class="suggestion">Erreur de recherche</div>`;
+        }
+      }
+    }
+  </script>
+
+</body>
+</html>
